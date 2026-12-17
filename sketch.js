@@ -27,10 +27,6 @@ const stages = [
   { name: "FINAL MIX", sky: [43, 19, 29], accent: [255, 173, 79], floor: [71, 34, 42], type: "mixed" }
 ];
 
-function preload() {
-  bottleImage = loadImage("bottle1.png", () => {}, () => { bottleImage = null; });
-}
-
 function setup() {
   const canvas = createCanvas(windowWidth, windowHeight);
   canvas.elt.setAttribute("aria-label", "Bottle Flip game. Tap or press Space to jump over obstacles.");
@@ -38,6 +34,9 @@ function setup() {
   textFont("system-ui, Segoe UI, sans-serif");
   bestScore = Number(localStorage.getItem("bottleFlipBest") || 0);
   resetGame();
+  // Load art after the game starts so a missing image cannot hold p5's
+  // preload screen open. The bottle is drawn with vector art until it loads.
+  loadImage("bottle1.png", image => { bottleImage = image; }, () => { bottleImage = null; });
 }
 
 function windowResized() {
