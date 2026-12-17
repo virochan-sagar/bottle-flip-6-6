@@ -42,6 +42,12 @@ function setup() {
 
 function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
+  if (player) {
+    player.y = groundY() - playerSize() / 2;
+    player.vy = 0;
+    player.grounded = true;
+    buildLevel(level);
+  }
 }
 
 function groundY() { return height * 0.79; }
@@ -225,16 +231,14 @@ function drawCity(stage) {
 function drawWorld(stage) {
   const g = groundY();
   noStroke();
-  fill(stage.floor[0], stage.floor[1], stage.floor[2]);
+  fill(7, 11, 23);
   rect(0, g + 4, width, height - g);
-  fill(stage.accent[0], stage.accent[1], stage.accent[2], 170);
-  rect(0, g, width, 4);
   for (const p of platforms) {
     const x = p.x - cameraX;
     if (x > width || x + p.w < 0) continue;
     fill(stage.floor[0] + 7, stage.floor[1] + 10, stage.floor[2] + 11);
     rect(x, p.y, p.w, height - p.y + 30, 7, 7, 0, 0);
-    fill(stage.accent[0], stage.accent[1], stage.accent[2]);
+    fill(stage.accent[0], stage.accent[1], stage.accent[2], 170);
     rect(x, p.y, p.w, 4, 3);
   }
   for (const h of hazards) drawHazard(h, stage);
@@ -288,7 +292,7 @@ function drawHUD(stage) {
   fill(255); textSize(23); text(score + " m", 34, 50); textStyle(NORMAL); fill(190, 204, 222); textSize(12); text("BEST " + bestScore + " m", 128, 61);
   const barW = Math.min(190, Math.max(80, width * 0.22));
   fill(255, 255, 255, 35); rect(173, 67, barW, 7, 4); fill(stage.accent[0], stage.accent[1], stage.accent[2]); rect(173, 67, barW * constrain((worldX - levelStartX) / levelLength, 0, 1), 7, 4);
-  fill(255); textAlign(RIGHT, TOP); textSize(14); text("LEVEL " + level + " / 10", width - 26, 29);
+  fill(255); textAlign(RIGHT, TOP); textSize(14); text("LEVEL " + Math.min(level, 10) + " / 10", width - 26, 29);
   fill(180, 194, 216); textSize(11); text("SPACE / TAP TO FLIP  ·  P PAUSE", width - 26, 52);
 }
 
@@ -298,7 +302,7 @@ function drawOverlay(title, subtitle, foot) {
   fill(15, 25, 45, 245); rect(x, y, w, h, 24);
   noFill(); stroke(44, 226, 190, 100); strokeWeight(1.5); rect(x, y, w, h, 24); noStroke();
   textAlign(CENTER, CENTER); fill(44, 226, 190); textStyle(BOLD); textSize(12); text("ARCADE  /  " + String(level).padStart(2, "0"), width / 2, y + 38);
-  fill(255); textSize(Math.min(34, width * 0.075)); text(title, width / 2, y + 91);
+  fill(255); textSize(Math.min(34, width * 0.075)); text(title === "LEVEL COMPLETE" && level > 10 ? "ALL LEVELS CLEARED" : title, width / 2, y + 91);
   fill(211, 220, 235); textStyle(NORMAL); textSize(15); text(subtitle, width / 2, y + 137);
   fill(143, 161, 187); textSize(10); text(foot, width / 2, y + 191);
   fill(44, 226, 190); rect(width / 2 - 88, y + 213, 176, 3, 2);
