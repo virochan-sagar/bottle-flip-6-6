@@ -62,7 +62,7 @@ function resetGame() {
   cameraX = 0;
   speed = 4.2;
   particles = [];
-  player = { y: groundY() - playerSize() / 2, vy: 0, angle: 0, spin: 0, grounded: true, coyote: 0, lastAirFlip: -Infinity };
+  player = { y: groundY() - playerSize() / 2, vy: 0, angle: 0, spin: 0, flipFrames: 0, flipStep: 0, grounded: true, coyote: 0, lastAirFlip: -Infinity };
   buildLevel(1);
 }
 
@@ -129,8 +129,11 @@ function keyPressed() {
 }
 
 function airFlip(direction) {
+  if (player.grounded) return;
   if (frameCount - player.lastAirFlip <= 9) return;
-  player.spin += 0.48 * direction;
+  player.flipFrames = 18;
+  player.flipStep = direction * TWO_PI / 18;
+  player.spin = 0;
   player.lastAirFlip = frameCount;
   burst(playerScreenX(), player.y, 5);
 }
@@ -169,8 +172,13 @@ function updateGame() {
   player.vy += 0.48;
   player.y += player.vy;
   if (!player.grounded) {
-    player.angle += player.spin;
-    player.spin *= 0.985;
+    if (player.flipFrames > 0) {
+      player.angle += player.flipStep;
+      player.flipFrames--;
+    } else {
+      player.angle += player.spin;
+      player.spin *= 0.985;
+    }
   }
   player.coyote = player.grounded ? 7 : Math.max(0, player.coyote - 1);
 
@@ -180,7 +188,7 @@ function updateGame() {
     const left = p.x - cameraX, right = left + p.w;
     if (px + playerSize() * 0.28 > left && px - playerSize() * 0.28 < right && player.vy >= 0 && player.y + playerSize() * 0.37 >= p.y && player.y + playerSize() * 0.37 - player.vy <= p.y + 8) {
       player.y = p.y - playerSize() * 0.37;
-      player.vy = 0; player.angle = Math.round(player.angle / TWO_PI) * TWO_PI; player.spin = 0; player.grounded = true; landed = true;
+      player.vy = 0; player.angle = Math.round(player.angle / TWO_PI) * TWO_PI; player.spin = 0; player.flipFrames = 0; player.grounded = true; landed = true;
       break;
     }
   }
@@ -313,7 +321,7 @@ function drawHUD(stage) {
   const barW = Math.min(190, Math.max(80, width * 0.22));
   fill(255, 255, 255, 35); rect(173, 67, barW, 7, 4); fill(stage.accent[0], stage.accent[1], stage.accent[2]); rect(173, 67, barW * constrain((worldX - levelStartX) / levelLength, 0, 1), 7, 4);
   fill(255); textAlign(RIGHT, TOP); textSize(14); text("LEVEL " + Math.min(level, 10) + " / 10", width - 26, 29);
-  fill(180, 194, 216); textSize(11); text("AIRBORNE: SPACE / TAP TO FLIP  ·  P PAUSE", width - 26, 52);
+  fill(180, 194, 216); textSize(11); text("AIRBORNE: PRESS / TAP AGAIN TO FLIP  ·  P PAUSE", width - 26, 52);
 }
 
 function drawOverlay(title, subtitle, foot) {
